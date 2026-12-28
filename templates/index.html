@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Загрузка служебной карточки</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; background: #f5f5f5; }
+        .container { max-width: 1000px; margin: auto; background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        h1 { margin-top: 0; }
+        .nav a { margin-right: 15px; color: #2c6e49; font-weight: bold; text-decoration: none; }
+        .nav a:hover { text-decoration: underline; }
+        form { margin-bottom: 20px; }
+        input[type=file] { padding: 8px; }
+        button { padding: 8px 18px; background: #2c6e49; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #1e4d33; }
+        .error { color: #b00020; margin: 10px 0; font-weight: bold; }
+        .card { border: 1px solid #ddd; border-radius: 6px; padding: 15px; margin: 15px 0; }
+        .rating { font-size: 22px; font-weight: bold; }
+        .grade-Отлично { color: #1b7f3a; }
+        .grade-Хорошо { color: #2c6e49; }
+        .grade-Удовлетворительно { color: #b8860b; }
+        .grade-Неудовлетворительно { color: #b00020; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; font-size: 14px; }
+        th { background: #eee; }
+        .score-pos { color: #1b7f3a; font-weight: bold; }
+        .score-neg { color: #b00020; font-weight: bold; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="nav">
+        <a href="/">Загрузка карточки</a>
+        <a href="/report">Выписка по дисциплинарной практике</a>
+    </div>
+
+    <h1>Загрузка служебной карточки</h1>
+
+    <form method="post" action="/upload" enctype="multipart/form-data">
+        <input type="file" name="file" accept=".docx" required>
+        <button type="submit">Загрузить и рассчитать рейтинг</button>
+    </form>
+
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+
+    {% if rating %}
+        <div class="card">
+            <h2>Рейтинг: {{ filename }}</h2>
+            <p class="rating grade-{{ rating.grade }}">
+                Итог: {{ rating.normalized }} / 100 — {{ rating.grade }}
+            </p>
+            <p>
+                База: {{ rating.base }}<br>
+                Поощрения: <span class="score-pos">+{{ rating.encouragement_score }}</span>
+                ({{ rating.encouragements_count }} шт.)<br>
+                Взыскания: <span class="score-neg">{{ rating.penalty_score }}</span>
+                ({{ rating.penalties_count }} шт.)<br>
+                Итого: {{ rating.total }}
+            </p>
+            <p><em>Данные сохранены в базе данных.</em></p>
+        </div>
+
+        <div class="card">
+            <h2>Поощрения</h2>
+            {% if data.encouragements %}
+                <table>
+                    <tr><th>Текст</th><th>Вес</th></tr>
+                    {% for e in data.encouragements %}
+                        <tr>
+                            <td>{{ e.text }}</td>
+                            <td class="score-pos">+{{ e.weight }}</td>
+                        </tr>
+                    {% endfor %}
+                </table>
+            {% else %}
+                <p>Не найдено.</p>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h2>Дисциплинарные взыскания</h2>
+            {% if data.penalties %}
+                <table>
+                    <tr><th>Текст</th><th>Вес</th></tr>
+                    {% for p in data.penalties %}
+                        <tr>
+                            <td>{{ p.text }}</td>
+                            <td class="score-neg">{{ p.weight }}</td>
+                        </tr>
+                    {% endfor %}
+                </table>
+            {% else %}
+                <p>Не найдено.</p>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+</body>
+</html>

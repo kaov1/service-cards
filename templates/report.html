@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Выписка по дисциплинарной практике</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; background: #f5f5f5; }
+        .container { max-width: 1200px; margin: auto; background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        h1 { margin-top: 0; }
+        .nav a { margin-right: 15px; color: #2c6e49; font-weight: bold; text-decoration: none; }
+        .nav a:hover { text-decoration: underline; }
+        form { display: flex; gap: 10px; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
+        input[type=date] { padding: 6px; }
+        button { padding: 8px 18px; background: #2c6e49; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #1e4d33; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; font-size: 14px; }
+        th { background: #eee; }
+        .enc { color: #1b7f3a; font-weight: bold; }
+        .pen { color: #b00020; font-weight: bold; }
+        .summary { margin-top: 15px; padding: 12px; background: #f0f8f4; border-radius: 6px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="nav">
+        <a href="/">Загрузка карточки</a>
+        <a href="/report">Выписка по дисциплинарной практике</a>
+    </div>
+
+    <h1>Выписка по дисциплинарной практике</h1>
+
+    <form method="post" action="/report">
+        <label>С: <input type="date" name="date_from" value="{{ date_from }}"></label>
+        <label>По: <input type="date" name="date_to" value="{{ date_to }}"></label>
+        <button type="submit">Показать</button>
+    </form>
+
+    {% if records %}
+        <form method="post" action="/report/download">
+            <input type="hidden" name="date_from" value="{{ date_from }}">
+            <input type="hidden" name="date_to" value="{{ date_to }}">
+            <button type="submit">Скачать выписку .docx</button>
+        </form>
+
+        <table>
+            <tr>
+                <th>Дата</th>
+                <th>Тип</th>
+                <th>Звание</th>
+                <th>ФИО</th>
+                <th>Описание</th>
+                <th>Вес</th>
+            </tr>
+            {% for r in records %}
+                <tr>
+                    <td>{{ r['event_date'] }}</td>
+                    <td class="{{ 'enc' if r['record_type'] == 'encouragement' else 'pen' }}">
+                        {{ 'Поощрение' if r['record_type'] == 'encouragement' else 'Взыскание' }}
+                    </td>
+                    <td>{{ r['rank'] }}</td>
+                    <td>{{ r['full_name'] }}</td>
+                    <td>{{ r['description'] }}</td>
+                    <td>{{ r['weight'] }}</td>
+                </tr>
+            {% endfor %}
+        </table>
+
+        <div class="summary">
+            Всего записей: {{ records|length }}.<br>
+            Поощрений: {{ enc_count }}, взысканий: {{ pen_count }}.
+        </div>
+    {% elif date_from or date_to %}
+        <p>За выбранный период записей не найдено.</p>
+    {% endif %}
+</div>
+</body>
+</html>
